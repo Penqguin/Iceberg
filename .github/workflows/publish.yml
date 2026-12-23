@@ -26,15 +26,15 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             target/
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-wb0.8-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-
+            ${{ runner.os }}-cargo-wb0.8-
 
       - name: Build WASM artifact
         run: |
           source $HOME/.cargo/env
-          if ! command -v worker-build &> /dev/null; then
-            cargo install worker-build
+          if ! command -v worker-build &> /dev/null || [[ "$(worker-build --version)" != 0.8.* ]]; then
+            cargo install worker-build --version "^0.8" --force
           fi
           worker-build --release
 
