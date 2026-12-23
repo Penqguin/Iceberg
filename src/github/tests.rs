@@ -314,6 +314,20 @@ fn gh(username: &str) -> super::GitHubCtx<'_> {
 }
 
 #[tokio::test]
+async fn get_commits_list_orders_repos_by_pushed_at() {
+    let fake = FakeHttpFetch::new();
+    fake.push_ok(200, r#"{"data":{"user":{"repositories":{"nodes":[]}}}}"#);
+
+    let (_resp, _cost) = super::get_commits_list(&fake, gh("testuser"), 5, 5, 3, &ShapingRules::none(), 15).await.unwrap();
+    let query = fake.last_request_body()["query"].as_str().unwrap().to_string();
+    assert!(
+        query.contains("orderBy: {field: PUSHED_AT, direction: DESC}"),
+        "expected repos to be ordered by PUSHED_AT DESC, got: {}",
+        query
+    );
+}
+
+#[tokio::test]
 async fn get_commits_list_uses_requested_limits_exactly() {
     let fake = FakeHttpFetch::new();
     fake.push_ok(200, r#"{"data":{"user":{"repositories":{"nodes":[]}}}}"#);

@@ -33,7 +33,7 @@ pub async fn get_commits_list<F: HttpFetch>(
     let query = r#"
     query($username: String!, $firstRepos: Int!, $firstCommits: Int!, $firstLanguages: Int!) {
       user(login: $username) {
-        repositories(first: $firstRepos, privacy: PUBLIC, orderBy: {field: UPDATED_AT, direction: DESC}) {
+        repositories(first: $firstRepos, privacy: PUBLIC, orderBy: {field: PUSHED_AT, direction: DESC}) {
           nodes {
             nameWithOwner
             languages(first: $firstLanguages) {
